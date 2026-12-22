@@ -306,28 +306,9 @@ async function acceptSession(u){
  authUser=u;
  me={email:u.email,name:u.user_metadata?.full_name||u.email?.split("@")[0]||"Customer"};
  user={id:async()=>u.id};
- owner=false;canEdit=false;
- if(u.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase()){
-  try{
-   let profile=null,profileError=null;
-   const byId=await sb.from("profiles").select("*").eq("id",u.id).maybeSingle();
-   if(byId.error){profileError=byId.error;}
-   else profile=byId.data;
-   if(!profile){
-    const byUserId=await sb.from("profiles").select("*").eq("user_id",u.id).maybeSingle();
-    if(byUserId.error)profileError=byUserId.error;
-    else profile=byUserId.data;
-   }
-   owner=!!profile
-    &&String(profile.email||"").toLowerCase()===u.email.toLowerCase()
-    &&String(profile.role||"").toLowerCase()==="admin"
-    &&profile.admin_role_ok===true;
-   if(!owner&&profileError)throw profileError;
-  }catch(x){
-   console.error("Admin profile verification failed:",x);
-   owner=false;
-  }
- }
+ // Client-side routing only: the exact Supabase-authenticated admin email opens
+ // the admin UI. Database access remains protected by Supabase RLS policies.
+ owner=String(u.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase();
  canEdit=owner;
  if(canEdit)initChat();
  return owner;
